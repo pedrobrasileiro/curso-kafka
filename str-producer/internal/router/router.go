@@ -24,7 +24,7 @@ func New(producer *kafka.Producer, messageHandler *handler.MessageHandler) *gin.
 		c.Status(http.StatusOK)
 	})
 
-	r.POST("/messages", messageHandler.Publish)
+	r.POST("/producer", messageHandler.Publish)
 
 	return r
 }

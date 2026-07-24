@@ -27,12 +27,12 @@ Sobe em `localhost:8080` por padrão.
 
 ### Variáveis de ambiente
 
-| Variável                 | Default          | Descrição                          |
-|--------------------------|------------------|-------------------------------------|
-| `KAFKA_BROKERS`          | `localhost:9092` | brokers separados por vírgula       |
-| `KAFKA_TOPIC`            | `str-topic`      | tópico onde as mensagens são publicadas |
+| Variável                 | Default          | Descrição                                                                 |
+| ------------------------ | ---------------- | ------------------------------------------------------------------------- |
+| `KAFKA_BROKERS`          | `localhost:9092` | brokers separados por vírgula                                             |
+| `KAFKA_TOPIC`            | `str-topic`      | tópico onde as mensagens são publicadas                                   |
 | `KAFKA_TOPIC_PARTITIONS` | `2`              | nº de partições, usado só na criação do tópico (se ele ainda não existir) |
-| `HTTP_PORT`              | `8080`           | porta HTTP da API                   |
+| `HTTP_PORT`              | `8080`           | porta HTTP da API                                                         |
 
 O tópico é criado automaticamente no startup da API (via `ClusterAdmin`) com o nº de partições configurado, caso ainda não exista. Se já existir, o startup segue normal — as partições não são alteradas.
 
@@ -40,15 +40,16 @@ O tópico é criado automaticamente no startup da API (via `ClusterAdmin`) com o
 
 - `GET /healthz` — liveness, sempre 200 se o processo está de pé.
 - `GET /readyz` — 200 se conseguir falar com o broker Kafka, 503 caso contrário.
-- `POST /messages` — publica mensagem no tópico configurado.
+- `POST /producer` — publica mensagem no tópico configurado.
 
   ```bash
-  curl -X POST localhost:8080/messages \
+  curl -X POST localhost:8080/producer \
     -H 'Content-Type: application/json' \
     -d '{"key":"1","value":"teste"}'
   ```
 
   Resposta (202):
+
   ```json
   { "partition": 0, "offset": 0 }
   ```
