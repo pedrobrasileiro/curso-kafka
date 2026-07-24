@@ -1,0 +1,31 @@
+# Binários
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Testes
+*.test
+*.out
+
+# Coverage
+coverage.txt
+coverage.html
+
+# Dependências vendor
+vendor/
+
+# Variáveis de ambiente
+.env
+
+# Build
+/bin/
+/dist/
+
+# IDE
+.vscode/
+.idea/
+
+# SO
+.DS_Store
