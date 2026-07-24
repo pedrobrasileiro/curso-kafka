@@ -48,6 +48,7 @@ func main() {
 		}
 	}
 
+	// criação de goroutines pra inserir os 3 consumers
 	wg.Add(3)
 	go run("consumer1", consumer1)
 	go run("consumer2", consumer2)

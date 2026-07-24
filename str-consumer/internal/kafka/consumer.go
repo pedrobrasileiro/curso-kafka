@@ -3,6 +3,7 @@ package kafka
 import (
 	"context"
 	"log"
+	"strings"
 
 	"github.com/IBM/sarama"
 )
@@ -14,6 +15,7 @@ type Consumer struct {
 func NewConsumer(brokers []string, groupID string) (*Consumer, error) {
 	cfg := sarama.NewConfig()
 	cfg.Consumer.Offsets.Initial = sarama.OffsetOldest
+	cfg.Consumer.Interceptors = []sarama.ConsumerInterceptor{jsonInterceptor{}}
 
 	group, err := sarama.NewConsumerGroup(brokers, groupID, cfg)
 	if err != nil {
@@ -40,6 +42,21 @@ func (c *Consumer) Run(ctx context.Context, topic string) error {
 
 func (c *Consumer) Close() error {
 	return c.group.Close()
+}
+
+type jsonInterceptor struct{}
+
+func (jsonInterceptor) OnConsume(msg *sarama.ConsumerMessage) {
+	value := strings.ToLower(string(msg.Value))
+
+	if strings.Contains(value, "teste") {
+		log.Printf("interceptor da mensagem topic=%s partition=%d offset=%d", msg.Topic, msg.Partition, msg.Offset)
+	} else {
+		msg.Headers = append(msg.Headers, &sarama.RecordHeader{
+			Key:   []byte("X-Validation-Status"),
+			Value: []byte("REJECTED"),
+		})
+	}
 }
 
 type printHandler struct{}
