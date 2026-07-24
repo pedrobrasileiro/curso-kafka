@@ -14,17 +14,29 @@ import (
 func main() {
 	cfg := config.Load()
 
+	exceptionProducer, err := kafka.NewProducer(cfg.KafkaBrokers)
+	if err != nil {
+		log.Fatalf("failed to create exception producer: %v", err)
+	}
+	defer exceptionProducer.Close()
+
+	if err := exceptionProducer.EnsureTopic(cfg.KafkaExceptionTopic, cfg.KafkaExceptionTopicPartitions); err != nil {
+		log.Fatalf("failed to ensure exception topic %q: %v", cfg.KafkaExceptionTopic, err)
+	}
+
 	consumer1, err := kafka.NewConsumer(cfg.KafkaBrokers, cfg.KafkaConsumerGroup)
 	if err != nil {
 		log.Fatalf("failed to create kafka consumer1: %v", err)
 	}
 	defer consumer1.Close()
+	consumer1.SetExceptionSink(exceptionProducer, cfg.KafkaExceptionTopic)
 
 	consumer2, err := kafka.NewConsumer(cfg.KafkaBrokers, cfg.KafkaConsumerGroup)
 	if err != nil {
 		log.Fatalf("failed to create kafka consumer2: %v", err)
 	}
 	defer consumer2.Close()
+	consumer2.SetExceptionSink(exceptionProducer, cfg.KafkaExceptionTopic)
 
 	log.Printf("consuming topic %q as group %q", cfg.KafkaTopic, cfg.KafkaConsumerGroup)
 
@@ -33,6 +45,7 @@ func main() {
 		log.Fatalf("failed to create kafka consumer3: %v", err)
 	}
 	defer consumer3.Close()
+	consumer3.SetExceptionSink(exceptionProducer, cfg.KafkaExceptionTopic)
 
 	log.Printf("consuming topic %q as group %q", cfg.KafkaTopic, "str-consumer-group-2")
 
