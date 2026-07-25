@@ -23,7 +23,18 @@ func main() {
 				provideGroupID,
 				fx.ResultTags(`name:"groupID"`),
 			),
-			provideConsumer,
+			fx.Annotate(
+				provideEmailGroupID,
+				fx.ResultTags(`name:"emailGroupID"`),
+			),
+			fx.Annotate(
+				provideConsumer,
+				fx.ResultTags(`name:"paymentConsumer"`),
+			),
+			fx.Annotate(
+				provideEmailConsumer,
+				fx.ResultTags(`name:"emailConsumer"`),
+			),
 			fx.Annotate(
 				infraDatasources.NewConsolePaymentDatasource,
 				fx.As(new(infraDatasources.PaymentDatasource)),

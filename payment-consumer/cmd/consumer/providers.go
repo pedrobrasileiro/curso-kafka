@@ -22,6 +22,10 @@ func provideGroupID(cfg config.Config) string {
 	return cfg.KafkaConsumerGroup
 }
 
+func provideEmailGroupID(cfg config.Config) string {
+	return cfg.KafkaEmailConsumerGroup
+}
+
 type consumerParams struct {
 	fx.In
 
@@ -30,9 +34,15 @@ type consumerParams struct {
 	GroupID string `name:"groupID"`
 }
 
-func provideConsumer(lc fx.Lifecycle, params consumerParams, usecase *usecases.ReceivePaymentUsecase) (*kafka.Consumer, error) {
-	brokers, groupID, topic := params.Brokers, params.GroupID, params.Topic
+type emailConsumerParams struct {
+	fx.In
 
+	Brokers []string
+	Topic   string `name:"topic"`
+	GroupID string `name:"emailGroupID"`
+}
+
+func startConsumer(lc fx.Lifecycle, brokers []string, groupID string, topic string, usecase *usecases.ReceivePaymentUsecase) (*kafka.Consumer, error) {
 	consumer, err := kafka.NewConsumer(brokers, groupID, usecase)
 	if err != nil {
 		return nil, err
@@ -55,4 +65,19 @@ func provideConsumer(lc fx.Lifecycle, params consumerParams, usecase *usecases.R
 	return consumer, nil
 }
 
-func registerConsumer(*kafka.Consumer) {}
+func provideConsumer(lc fx.Lifecycle, params consumerParams, usecase *usecases.ReceivePaymentUsecase) (*kafka.Consumer, error) {
+	return startConsumer(lc, params.Brokers, params.GroupID, params.Topic, usecase)
+}
+
+func provideEmailConsumer(lc fx.Lifecycle, params emailConsumerParams, usecase *usecases.ReceivePaymentUsecase) (*kafka.Consumer, error) {
+	return startConsumer(lc, params.Brokers, params.GroupID, params.Topic, usecase)
+}
+
+type registerConsumerParams struct {
+	fx.In
+
+	PaymentConsumer *kafka.Consumer `name:"paymentConsumer"`
+	EmailConsumer   *kafka.Consumer `name:"emailConsumer"`
+}
+
+func registerConsumer(registerConsumerParams) {}

@@ -57,3 +57,17 @@ curl -X POST http://localhost:8080/payment \
 ```
 
 Resposta esperada: `202 Accepted`.
+
+## Docker
+
+Build multi-stage (compila em `golang:alpine`, roda em `alpine`):
+
+```bash
+podman build -t pedrobrasileiro/payment-service:1.0.0 .
+```
+
+Rodar:
+
+```bash
+podman run -p 8080:8080 pedrobrasileiro/payment-service:1.0.0
+```
